@@ -9,21 +9,24 @@
     ↓ 😵 遇到困难
 📋 ask-expert skill 被触发
     ↓ 📝 整理问题，选择 expert
-📞 通过 @expert-opus 或 @expert-gpt 调用 subagent
+📞 通过 @expert-* 调用对应 subagent
     ↓
-🧑‍🔬 Expert subagent（Claude Opus 4.7 / GPT-5.4）分析并返回方案
+🧑‍🔬 Expert subagent（Opus 4.7 / GPT-5.4 / Gemini 3.1 / DeepSeek R1 / Grok 4）分析并返回方案
     ↓
 ✅ 当前模型拿到答案，继续工作
 ```
 
 ## 📦 包含内容
 
-### 🤖 Agents
+### 🤖 Agents（5 个专家）
 
-| 文件 | 模型 | 用途 |
-|------|------|------|
-| `agents/expert-opus.md` | 🟣 Claude Opus 4.7 | 高难度编码、架构设计、复杂算法、疑难 bug |
-| `agents/expert-gpt.md` | 🟢 GPT-5.4 | 推理分析、方案对比、知识查询、不同视角 |
+| 文件 | 模型 | Provider | 用途 |
+|------|------|----------|------|
+| `agents/expert-opus.md` | 🟣 Claude Opus 4.7 | 云雾 AI | 高难度编码、架构设计、复杂算法、疑难 bug |
+| `agents/expert-gpt.md` | 🟢 GPT-5.4 | 云雾 AI | 推理分析、方案对比、知识查询、不同视角 |
+| `agents/expert-gemini.md` | 🔵 Gemini 3.1 Pro | OpenRouter | 大规模代码审查、长文档分析、多文件关联 |
+| `agents/expert-deepseek.md` | 🟠 DeepSeek R1 | OpenRouter | 深度推理、数学/逻辑推导、算法证明 |
+| `agents/expert-grok.md` | ⚡ Grok 4 | OpenRouter | 快速定位、创新方案、挑战思路 |
 
 ### 🎯 Skills
 
@@ -59,13 +62,15 @@ Copy-Item -Recurse skills\ask-expert $env:USERPROFILE\.config\opencode\skills\
 
 ```bash
 # Linux/macOS
-ln -s $(pwd)/agents/expert-opus.md ~/.config/opencode/agents/expert-opus.md
-ln -s $(pwd)/agents/expert-gpt.md ~/.config/opencode/agents/expert-gpt.md
+for f in agents/expert-*.md; do
+  ln -s $(pwd)/$f ~/.config/opencode/agents/$(basename $f)
+done
 ln -s $(pwd)/skills/ask-expert ~/.config/opencode/skills/ask-expert
 
 # Windows (管理员 PowerShell)
-New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.config\opencode\agents\expert-opus.md" -Target "$(pwd)\agents\expert-opus.md"
-New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.config\opencode\agents\expert-gpt.md" -Target "$(pwd)\agents\expert-gpt.md"
+Get-ChildItem agents\expert-*.md | ForEach-Object {
+  New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.config\opencode\agents\$($_.Name)" -Target $_.FullName
+}
 New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.config\opencode\skills\ask-expert" -Target "$(pwd)\skills\ask-expert"
 ```
 
@@ -101,6 +106,13 @@ New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.config\opencode\skills\
           "limit": { "context": 128000, "output": 16384 }
         }
       }
+    },
+    "openrouter": {
+      "models": {
+        "google/gemini-3.1-pro-preview": {},
+        "deepseek/deepseek-r1-0528": {},
+        "x-ai/grok-4": {}
+      }
     }
   }
 }
@@ -125,6 +137,10 @@ agent 中的 `model` 字段格式为 `provider/model-id`，你可以根据自己
 
 ---
 
+### 🌐 同时支持 OpenRouter
+
+本项目的 3 个 expert agent（Gemini / DeepSeek / Grok）使用 [OpenRouter](https://openrouter.ai/) 作为 provider，你只需在 OpenRouter 注册并获取 API key，无需额外配置 baseURL。
+
 ### 🔌 不依赖第三方插件
 
 本方案完全利用 OpenCode 原生的 agent 和 skill 机制，不依赖 oh-my-opencode 等任何第三方插件。
@@ -135,15 +151,18 @@ agent 中的 `model` 字段格式为 `provider/model-id`，你可以根据自己
 
 1. 🤖 **自动触发**：当模型遇到困难时，会自动加载 `ask-expert` skill 并调用 expert
 2. 🙋 **手动触发**：在对话中直接输入：
-   - `@expert-opus 帮我分析这个架构问题`
-   - `@expert-gpt 这个 bug 你怎么看`
+   - `@expert-opus 帮我分析这个架构问题` — 🟣 Claude 最强推理
+   - `@expert-gpt 这个 bug 你怎么看` — 🟢 GPT 不同视角
+   - `@expert-gemini 审查一下这批改动` — 🔵 Gemini 超长上下文
+   - `@expert-deepseek 推导一下这个算法的复杂度` — 🟠 DeepSeek 深度推理
+   - `@expert-grok 快速看看问题在哪` — ⚡ Grok 直击要害
    - 或者说 "这个问题太难了"、"请求支援"
 
 ## 🎨 自定义
 
 ### 🔄 修改 expert 模型
 
-编辑 `agents/expert-opus.md` 或 `agents/expert-gpt.md` 的 frontmatter 中的 `model` 字段：
+编辑对应 agent 文件的 frontmatter 中的 `model` 字段：
 
 ```yaml
 model: your-provider/your-model-id
@@ -159,11 +178,14 @@ model: your-provider/your-model-id
 expert-skills/
 ├── README.md
 ├── agents/
-│   ├── expert-opus.md    # 🟣 Claude Opus 4.7 expert subagent
-│   └── expert-gpt.md     # 🟢 GPT-5.4 expert subagent
+│   ├── expert-opus.md      # 🟣 Claude Opus 4.7 expert (云雾 AI)
+│   ├── expert-gpt.md       # 🟢 GPT-5.4 expert (云雾 AI)
+│   ├── expert-gemini.md    # 🔵 Gemini 3.1 Pro expert (OpenRouter)
+│   ├── expert-deepseek.md  # 🟠 DeepSeek R1 expert (OpenRouter)
+│   └── expert-grok.md      # ⚡ Grok 4 expert (OpenRouter)
 └── skills/
     └── ask-expert/
-        └── SKILL.md      # 🎯 请求专家支援的 skill
+        └── SKILL.md        # 🎯 请求专家支援的 skill
 ```
 
 ## 📄 License

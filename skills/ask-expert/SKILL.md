@@ -47,16 +47,19 @@ description: '当遇到难以解决的编码问题、架构难题、复杂 bug �
 
 根据问题类型选择：
 
-| 问题类型 | 推荐 expert | 说明 |
-|---------|-----------|------|
-| 架构设计、复杂算法、高难度 bug | `@expert-opus` | Claude Opus 4.7，最强推理能力 |
-| 通用编程、方案对比、知识查询 | `@expert-gpt` | GPT-5.4，知识面广，不同视角 |
+| 问题类型 | 推荐 expert | 模型 | 说明 |
+|---------|-----------|------|------|
+| 架构设计、复杂算法、高难度 bug | `@expert-opus` | Claude Opus 4.7 (云雾) | 最强推理能力 |
+| 通用编程、方案对比、知识查询 | `@expert-gpt` | GPT-5.4 (云雾) | 知识面广，不同视角 |
+| 大规模代码审查、长文档分析 | `@expert-gemini` | Gemini 3.1 Pro (OpenRouter) | 超长上下文，多文件关联 |
+| 深度推理、数学/逻辑、算法证明 | `@expert-deepseek` | DeepSeek R1 (OpenRouter) | 链式推理，数学推导 |
+| 快速定位、创新方案、挑战思路 | `@expert-grok` | Grok 4 (OpenRouter) | 直击要害，不落俗套 |
 
 如果你不确定选哪个，优先选择 `@expert-opus`。
 
 ### 步骤 3：调用 expert
 
-通过 Task 工具调用 expert subagent，或在消息中使用 `@expert-opus` 或 `@expert-gpt`。
+通过 Task 工具调用 expert subagent，或在消息中使用 `@expert-opus`、`@expert-gpt`、`@expert-gemini`、`@expert-deepseek` 或 `@expert-grok`。
 
 调用时，将步骤 1 整理的信息作为 prompt 传入。示例：
 
