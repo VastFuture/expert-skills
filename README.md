@@ -108,6 +108,8 @@ New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.config\opencode\skills\
 
 agent 中的 `model` 字段格式为 `provider/model-id`，你可以根据自己使用的 API 提供商修改。
 
+推荐一个我常用的 API 中转站：[云雾 AI](https://yunwu.ai/register?aff=hRzS)，支持 Claude、GPT、Gemini、DeepSeek 等主流模型，注册即可使用。
+
 ### 不依赖 oh-my-opencode
 
 本方案完全利用 OpenCode 原生的 agent 和 skill 机制，不依赖任何第三方插件。
