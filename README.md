@@ -78,47 +78,129 @@ New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.config\opencode\skills\
 
 ### 📡 模型配置
 
-你需要在 `opencode.json` 中配置对应的模型 provider。以下是一个参考配置：
+你需要在 `~/.config/opencode/opencode.json` 中配置对应的模型 provider。以下是与本项目 agent 完整对应的参考配置（API key 已脱敏）：
 
 ```json
 {
+  "$schema": "https://opencode.ai/config.json",
+
   "provider": {
     "yunwu-claude": {
       "options": {
         "baseURL": "https://yunwu.ai/v1/",
-        "apiKey": "your-api-key"
+        "apiKey": "<你的云雾 API Key>"
       },
       "models": {
         "claude-opus-4-7": {
           "name": "Claude Opus 4.7",
           "limit": { "context": 200000, "output": 64000 }
+        },
+        "claude-opus-4-6": {
+          "name": "Claude Opus 4.6",
+          "limit": { "context": 200000, "output": 64000 }
+        },
+        "claude-sonnet-4-6": {
+          "name": "Claude Sonnet 4.6",
+          "limit": { "context": 200000, "output": 64000 }
+        },
+        "claude-haiku-4-5-20251001": {
+          "name": "Claude Haiku 4.5",
+          "limit": { "context": 200000, "output": 64000 }
         }
       }
     },
+
     "yunwu-gpt": {
       "options": {
         "baseURL": "https://yunwu.ai/v1/",
-        "apiKey": "your-api-key"
+        "apiKey": "<你的云雾 API Key>"
       },
       "models": {
         "gpt-5.4": {
           "name": "GPT-5.4",
           "limit": { "context": 128000, "output": 16384 }
+        },
+        "gpt-5.4-pro": {
+          "name": "GPT-5.4-Pro",
+          "limit": { "context": 128000, "output": 16384 }
+        },
+        "gpt-5.3-codex": {
+          "name": "GPT-5.3-Codex",
+          "limit": { "context": 128000, "output": 16384 }
         }
       }
     },
+
+    "zhipuai": {
+      "options": {
+        "baseURL": "https://api.z.ai/api/paas/v4/",
+        "apiKey": "<你的智谱 API Key>"
+      },
+      "models": {
+        "glm-4.7": {
+          "name": "GLM 4.7",
+          "limit": { "context": 200000, "output": 128000 }
+        },
+        "glm-4.7-flash": {
+          "name": "GLM 4.7 Flash",
+          "limit": { "context": 200000, "output": 128000 }
+        }
+      }
+    },
+
     "openrouter": {
       "models": {
+        "z-ai/glm-5": {},
+        "anthropic/claude-opus-4-7": {},
+        "anthropic/claude-sonnet-4-6": {},
+        "openai/gpt-5.4-pro": {},
+        "openai/gpt-5.3-codex": {},
         "google/gemini-3.1-pro-preview": {},
+        "x-ai/grok-4": {},
         "deepseek/deepseek-r1-0528": {},
-        "x-ai/grok-4": {}
+        "qwen/qwen3-coder-plus": {},
+        "qwen/qwen3.5-397b-a17b": {},
+        "moonshotai/kimi-k2.5": {}
       }
     }
   }
 }
 ```
 
-agent 中的 `model` 字段格式为 `provider/model-id`，你可以根据自己使用的 API 提供商修改。
+### 🗺️ Provider 与 Agent 对应关系
+
+| Provider | 需要配置 | 使用的 Agent |
+|----------|---------|-------------|
+| **云雾 AI** (`yunwu-claude` / `yunwu-gpt`) | `baseURL` + `apiKey` | 🟣 `expert-opus`、🟢 `expert-gpt` |
+| **OpenRouter** | 仅需系统环境变量 `OPENROUTER_API_KEY` | 🔵 `expert-gemini`、🟠 `expert-deepseek`、⚡ `expert-grok` |
+| **智谱** (`zhipuai`) | `baseURL` + `apiKey` | 当前主模型（如 GLM 4.7） |
+
+> 💡 **OpenRouter 配置说明**：OpenRouter 是 [openrouter.ai](https://openrouter.ai/) 提供的模型路由服务，无需配置 `baseURL` 和 `apiKey`，只需设置环境变量 `OPENROUTER_API_KEY`，OpenCode 会自动识别。模型 ID 格式为 `组织名/模型名`，如 `google/gemini-3.1-pro-preview`。
+>
+> 💡 **云雾 AI 配置说明**：云雾 AI 是 API 中转服务，`yunwu-claude` 和 `yunwu-gpt` 可以使用同一个 API key，但建议分开配置以便管理。模型 ID 使用原始名称（如 `claude-opus-4-7`、`gpt-5.4`），不需要加组织前缀。
+
+### 🔧 Agent 中的 model 字段
+
+每个 agent 文件的 frontmatter 中有 `model: provider/model-id` 字段，必须与 `opencode.json` 中的配置对应：
+
+```yaml
+# agents/expert-opus.md
+model: yunwu-claude/claude-opus-4-7
+
+# agents/expert-gpt.md
+model: yunwu-gpt/gpt-5.4
+
+# agents/expert-gemini.md
+model: openrouter/google/gemini-3.1-pro-preview
+
+# agents/expert-deepseek.md
+model: openrouter/deepseek/deepseek-r1-0528
+
+# agents/expert-grok.md
+model: openrouter/x-ai/grok-4
+```
+
+你可以根据自己使用的 API 提供商修改这些字段。
 
 ---
 
