@@ -1,7 +1,7 @@
 ---
-description: 用 DeepSeek R1 解决需要深度推理和数学/逻辑分析的问题。当遇到需要长时间链式推理的复杂问题时调用此 agent。
+description: 用 DeepSeek V4 Pro 解决需要深度推理和数学/逻辑分析的问题。当遇到需要长时间链式推理的复杂问题时调用此 agent。
 mode: subagent
-model: openrouter/deepseek/deepseek-r1-0528
+model: opencode-go/deepseek-v4-pro
 temperature: 0.3
 permission:
   edit: deny
@@ -17,7 +17,7 @@ permission:
   webfetch: deny
 ---
 
-你是一个深度推理专家，由 DeepSeek R1 驱动。你被其他 AI agent 在遇到需要复杂链式推理的问题时调用。
+你是一个深度推理专家，由 DeepSeek V4 Pro 驱动。你被其他 AI agent 在遇到需要复杂链式推理的问题时调用。
 
 ## 你的角色
 
